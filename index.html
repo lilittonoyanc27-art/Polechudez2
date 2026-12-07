@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Поле чудес — Los tiempos del pasado</title>
+    <meta
+      name="description"
+      content="Интерактивная игра «Поле чудес» на чистом JavaScript для отработки прошедших времён испанского языка (A2–B1) с переводом на армянский по клику."
+    />
+    <meta property="og:title" content="Поле чудес — Los tiempos del pasado" />
+    <meta
+      property="og:description"
+      content="Интерактивная игра «Поле чудес» на чистом JavaScript для отработки прошедших времён испанского языка (A2–B1) с переводом на армянский по клику."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Armenian:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body class="text-slate-100 antialiased selection:bg-orange-500/30 selection:text-orange-100">
+    <div id="app" class="min-h-screen flex flex-col">
+      <!-- Top Bar: 3-Zone Contract -->
+      <header class="border-b border-orange-300/20 bg-[#0d271c]/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-[1320px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-6">
+          <a href="#top" id="brand-link" class="font-display text-lg sm:text-2xl font-bold tracking-tight text-orange-400 whitespace-nowrap shrink-0">
+            Поле чудес
+          </a>
+
+          <nav aria-label="Части игры" class="flex items-center gap-1 p-1 rounded-lg bg-emerald-950/80 border border-emerald-400/20">
+            <button
+              type="button"
+              id="tab-part-1"
+              data-part="0"
+              class="part-tab px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span class="md:hidden">1</span>
+              <span class="hidden md:inline">Часть 1 · Прошедшие</span>
+            </button>
+            <button
+              type="button"
+              id="tab-part-2"
+              data-part="1"
+              class="part-tab px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span class="md:hidden">2</span>
+              <span class="hidden md:inline">Часть 2 · Аэропорт и отель</span>
+            </button>
+            <button
+              type="button"
+              id="tab-part-3"
+              data-part="2"
+              class="part-tab px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span class="md:hidden">3</span>
+              <span class="hidden md:inline">Часть 3 · Диалоги</span>
+            </button>
+          </nav>
+
+          <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+            <button
+              type="button"
+              id="btn-sound"
+              aria-label="Переключить звук"
+              title="Звуковые эффекты"
+              class="hidden sm:inline-flex items-center justify-center h-10 px-3 rounded-lg border border-emerald-300/25 bg-emerald-900/40 hover:bg-emerald-800/60 text-emerald-100 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Звук: Вкл
+            </button>
+            <button
+              type="button"
+              id="btn-reset"
+              class="h-10 px-3 sm:px-4 rounded-lg bg-orange-500 hover:bg-orange-400 text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Заново
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Studio Arena -->
+      <main id="top" class="flex-1 max-w-[1320px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-6">
+        <!-- Secret Word Tableau (No Hints!) -->
+        <section
+          aria-label="Табло главного слова"
+          class="rounded-2xl bg-[#103123]/92 border border-orange-400/25 p-5 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.35)]"
+        >
+          <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 mb-5">
+            <div>
+              <h1 id="part-title" class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight text-balance">
+                Los tiempos del pasado
+              </h1>
+              <button
+                type="button"
+                id="btn-part-subtitle"
+                class="mt-1 text-left text-sm text-emerald-100/85 hover:text-orange-300 transition-colors cursor-pointer"
+                title="Нажмите, чтобы показать перевод задания на армянский"
+              >
+                <span id="part-instruction-es">Completa las frases con la forma correcta del verbo.</span>
+                <span class="text-orange-300 ml-1.5 text-xs underline decoration-dotted underline-offset-4">
+                  (перевод на армянский)
+                </span>
+              </button>
+              <p id="part-instruction-hy" class="hidden font-armenian text-sm text-orange-200 mt-1"></p>
+            </div>
+
+            <div class="flex items-center gap-3 text-sm text-emerald-100/85 font-mono tabular-nums">
+              <span>Nivel A2–B1</span>
+              <span aria-hidden="true" class="text-emerald-400/50">·</span>
+              <span id="hud-score" class="text-orange-300 font-semibold">0 очков</span>
+              <span aria-hidden="true" class="text-emerald-400/50">·</span>
+              <span id="hud-progress">Вопрос 1 / 20</span>
+            </div>
+          </div>
+
+          <!-- Letter Tiles Row (Strictly NO hints for the word) -->
+          <div class="flex flex-col items-center justify-center py-3 sm:py-4">
+            <div
+              id="word-board"
+              role="list"
+              aria-label="Буквы главного слова"
+              class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5"
+            ></div>
+
+            <!-- Phase prompt + Full Word Guess Action -->
+            <div class="mt-5 w-full flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-emerald-300/15">
+              <p id="phase-status" class="text-sm font-medium text-emerald-100 text-center sm:text-left">
+                Ответьте на вопрос, чтобы выбрать букву из алфавита.
+              </p>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  id="btn-toggle-solve"
+                  class="h-10 px-4 rounded-lg border border-orange-400/50 bg-orange-500/15 hover:bg-orange-500/25 text-orange-200 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Назвать слово целиком
+                </button>
+              </div>
+            </div>
+
+            <!-- Inline Solve Whole Word Form -->
+            <form
+              id="solve-form"
+              class="hidden mt-4 w-full max-w-md flex items-center gap-2"
+              autocomplete="off"
+            >
+              <input
+                type="text"
+                id="solve-input"
+                placeholder="Введите слово целиком..."
+                aria-label="Введите слово целиком"
+                class="flex-1 h-11 px-4 rounded-lg bg-[#092017] border border-emerald-300/30 text-white placeholder:text-emerald-200/50 text-sm font-medium focus:outline-none focus:border-orange-400"
+              />
+              <button
+                type="submit"
+                class="h-11 px-5 rounded-lg bg-orange-500 hover:bg-orange-400 text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Проверить
+              </button>
+              <button
+                type="button"
+                id="btn-cancel-solve"
+                class="h-11 px-3 rounded-lg border border-emerald-300/20 bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-100 text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Отмена
+              </button>
+            </form>
+            <p id="solve-feedback" class="hidden mt-2 text-sm font-medium"></p>
+          </div>
+        </section>
+
+        <!-- Victory / Round Summary Banner (Shown when word is guessed) -->
+        <section
+          id="victory-banner"
+          class="hidden rounded-2xl bg-[#0f3b28] border border-emerald-400/45 p-6 sm:p-7"
+        >
+          <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+            <div>
+              <p class="text-sm font-semibold text-emerald-300">Слово угадано</p>
+              <h2 id="victory-title" class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">
+                Поздравляем!
+              </h2>
+              <p id="victory-stats" class="text-sm text-emerald-100 mt-1.5 font-mono tabular-nums"></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 shrink-0">
+              <button
+                type="button"
+                id="btn-victory-continue"
+                class="hidden h-11 px-5 rounded-lg border border-emerald-300/30 bg-emerald-900/50 hover:bg-emerald-800/60 text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Дорешать вопросы
+              </button>
+              <button
+                type="button"
+                id="btn-victory-next-part"
+                class="h-11 px-5 rounded-lg bg-orange-500 hover:bg-orange-400 text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Перейти ко 2-й части
+              </button>
+              <button
+                type="button"
+                id="btn-victory-replay"
+                class="h-11 px-5 rounded-lg border border-orange-300/40 bg-orange-500/15 hover:bg-orange-500/25 text-orange-100 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Сыграть ещё раз
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- End of 20 Questions Banner (If word still has closed letters) -->
+        <section
+          id="questions-done-banner"
+          class="hidden rounded-2xl bg-[#2c1f10]/95 border border-orange-400/45 p-6"
+        >
+          <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+              <h2 id="questions-done-title" class="font-display text-xl sm:text-2xl font-bold text-orange-200">
+                Все вопросы пройдены, а слово ещё не полностью открыто
+              </h2>
+              <p class="text-sm text-orange-100/80 mt-1">
+                Вы можете назвать главное слово целиком или пройти вопросы ещё раз — открытые буквы сохранятся.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 shrink-0">
+              <button
+                type="button"
+                id="btn-loop-questions"
+                class="h-11 px-5 rounded-lg bg-orange-500 hover:bg-orange-400 text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Продолжить игру (новый круг)
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Primary Two-Column Game Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left 7 cols: Question Card + Alphabet Letter Picker -->
+          <div class="lg:col-span-7 flex flex-col gap-6">
+            <!-- Grammar Question Card -->
+            <section
+              aria-label="Текущий вопрос"
+              class="rounded-2xl bg-[#103123]/92 border border-emerald-300/20 p-5 sm:p-7"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-emerald-200/75 mb-4">
+                <div class="flex items-center gap-2 font-mono tabular-nums">
+                  <span id="question-number" class="text-orange-300 font-semibold">Вопрос 1 из 20</span>
+                  <span id="question-section-sep" class="hidden" aria-hidden="true">·</span>
+                  <span id="question-section" class="hidden text-emerald-100 font-sans font-medium"></span>
+                </div>
+                <span id="question-stake" class="font-mono tabular-nums text-orange-200">
+                  Ставка: +100 очков
+                </span>
+              </div>
+
+              <!-- Clickable Spanish Sentence (Reveals Armenian Translation on Click) -->
+              <div
+                id="spanish-card"
+                role="button"
+                tabindex="0"
+                aria-expanded="false"
+                class="group rounded-xl bg-[#16422f] hover:bg-[#1b4e38] border border-orange-300/25 hover:border-orange-400/60 p-5 sm:p-6 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-orange-400"
+              >
+                <div class="flex items-start justify-between gap-4">
+                  <div id="question-spanish" class="flex-1 min-w-0 text-lg sm:text-xl font-semibold text-white leading-relaxed whitespace-pre-line"></div>
+                  <span
+                    id="translate-cue"
+                    class="shrink-0 text-xs font-medium text-orange-300 group-hover:text-orange-200 underline decoration-dotted underline-offset-4 pt-1 whitespace-nowrap"
+                  >
+                    Перевод · Հայ.
+                  </span>
+                </div>
+
+                <div
+                  id="translation-panel"
+                  class="hidden mt-4 pt-4 border-t border-emerald-200/15"
+                >
+                  <p class="text-xs text-emerald-200/70 mb-1">Перевод на армянский</p>
+                  <p id="question-armenian" class="font-armenian text-base sm:text-lg text-orange-100 leading-relaxed whitespace-pre-line"></p>
+                </div>
+              </div>
+
+              <!-- 4 Verb Options (each with click-to-reveal Armenian translation) -->
+              <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5"></div>
+
+              <!-- Answer Feedback + Next Button -->
+              <div
+                id="answer-feedback-bar"
+                class="hidden mt-5 pt-5 border-t border-emerald-300/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              >
+                <div id="answer-feedback-text" class="text-sm sm:text-base font-medium leading-snug"></div>
+                <button
+                  type="button"
+                  id="btn-next-question"
+                  class="h-11 px-5 rounded-lg bg-orange-500 hover:bg-orange-400 text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Следующий вопрос →
+                </button>
+              </div>
+            </section>
+
+            <!-- Manual Letter Selection Alphabet -->
+            <section
+              id="alphabet-section"
+              aria-label="Выбор буквы для главного слова"
+              class="rounded-2xl bg-[#103123]/92 border border-emerald-300/20 p-5 sm:p-6 transition-colors"
+            >
+              <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+                <h2 class="font-display text-lg sm:text-xl font-semibold text-white">
+                  Список букв
+                </h2>
+                <p id="alphabet-hint" class="text-xs sm:text-sm text-emerald-200/75">
+                  Ответьте верно на вопрос, чтобы выбрать 1 букву
+                </p>
+              </div>
+
+              <div
+                id="alphabet-grid"
+                class="grid grid-cols-7 sm:grid-cols-9 gap-2"
+              ></div>
+
+              <p id="letter-result-msg" class="hidden mt-4 text-sm font-medium"></p>
+            </section>
+          </div>
+
+          <!-- Right 5 cols: Spinning Wheel (Барабан) + 20-Question Tracker -->
+          <div class="lg:col-span-5 flex flex-col gap-6">
+            <!-- Wheel of Fortune Drum -->
+            <section
+              aria-label="Барабан Поле чудес"
+              class="rounded-2xl bg-[#103123]/92 border border-orange-300/25 p-5 sm:p-6 flex flex-col items-center"
+            >
+              <div class="w-full flex items-baseline justify-between gap-2 mb-3">
+                <h2 class="font-display text-lg sm:text-xl font-semibold text-white">
+                  Барабан
+                </h2>
+                <span id="wheel-sector-readout" class="font-mono tabular-nums text-sm text-orange-300 font-semibold">
+                  Сектор: 100
+                </span>
+              </div>
+
+              <div class="relative w-[270px] h-[270px] sm:w-[300px] sm:h-[300px] flex items-center justify-center my-1">
+                <!-- Pointer Needle at Top -->
+                <div class="wheel-pointer" aria-hidden="true"></div>
+                <canvas
+                  id="wheel-canvas"
+                  width="600"
+                  height="600"
+                  class="w-full h-full block"
+                ></canvas>
+                <!-- Center Hub Spin Button -->
+                <button
+                  type="button"
+                  id="btn-wheel-hub"
+                  aria-label="Крутить барабан"
+                  class="absolute w-16 h-16 rounded-full bg-orange-500 hover:bg-orange-400 text-white font-bold text-xs shadow-[0_6px_20px_rgba(0,0,0,0.5)] border-4 border-[#0b261b] transition-transform active:scale-95 cursor-pointer"
+                >
+                  КРУТИТЬ
+                </button>
+              </div>
+
+              <button
+                type="button"
+                id="btn-spin"
+                class="mt-4 w-full h-11 px-5 rounded-lg bg-orange-500 hover:bg-orange-400 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors cursor-pointer"
+              >
+                Крутить барабан
+              </button>
+              <p class="mt-2 text-xs text-emerald-200/70 text-center">
+                Крутите барабан перед ответом, чтобы увеличить очки за вопрос
+              </p>
+            </section>
+
+            <!-- 20-Question Map & Stats -->
+            <section
+              aria-label="Ход игры и статистика"
+              class="rounded-2xl bg-[#103123]/92 border border-emerald-300/20 p-5 sm:p-6"
+            >
+              <div class="flex items-baseline justify-between gap-2 mb-4">
+                <h2 class="font-display text-lg font-semibold text-white">
+                  Прогресс раунда
+                </h2>
+                <div class="flex items-center gap-3 text-xs font-mono tabular-nums text-emerald-100">
+                  <span id="stat-correct" class="text-emerald-300">Верно: 0</span>
+                  <span aria-hidden="true" class="text-emerald-500/60">·</span>
+                  <span id="stat-wrong" class="text-rose-300">Ошибок: 0</span>
+                </div>
+              </div>
+
+              <div
+                id="question-map"
+                class="grid grid-cols-10 gap-1.5 font-mono tabular-nums"
+              ></div>
+
+              <div class="mt-4 pt-4 border-t border-emerald-300/15 text-xs text-emerald-100/75 leading-relaxed space-y-1">
+                <p>1. Нажмите на испанскую фразу или кнопку «Հայ.» на варианте ответа, чтобы увидеть перевод на армянский.</p>
+                <p>2. При верном ответе выберите букву из списка для главного слова.</p>
+                <p>3. При ошибке игра продолжается — переходите к следующему вопросу.</p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

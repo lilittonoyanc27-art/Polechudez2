@@ -1,0 +1,6 @@
+{
+  "name": "Поле чудес — Испанский и армянский",
+  "description": "Интерактивная игра «Поле чудес» на чистом JavaScript для отработки прошедших времён испанского языка (A2–B1) с переводом на армянский по клику.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
